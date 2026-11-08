@@ -1,0 +1,52 @@
+`pjenc` stands for **p**ortable **j**ournal with **enc**ryption, and it aims to make a minimalist approach to editing a directory of encrypted files. It uses `openssl`, which is a [security library use almost ubiquitously across the web](https://www.openssl.org/). This repository acts as a template, with the provided python script intended to be used only for assisting in editing files and performing the encryption/decryption on the fly. 
+
+# TL;DR
+
+So you just want to use this project for writing notes protected by password? Ensure that you are running a system that has `python` and `openssl` installed and accessible from the CLI path, along with a terminal text editor of your choice (say `nano`).
+
+## Step 1: Clone this repository
+
+Use git to clone this repository to act as your personal journal.
+
+```
+git clone https://github.com/AzuxirenLeadGuy/pjenc my-secret-notebook
+```
+
+This will clone this repository to a folder called `my-secret-notebook`. This will download the program to work with text files and encrypt/decrypt them as needed.
+
+## Step 2: Setup the project.
+
+Prepare a setup configuration for your project. Since your project will be encrypting files, you need to generate keys/password needed. The simplest (yet secure) approach is to use the symmetric cipher. You can do this with
+
+```
+python pjenc.py setup --editor=nano
+```
+
+If successful, this script will create a directory `.pjconfig`, which further contains a `config.json` file and a randomly generated secure password. Now we are ready to use this repository.
+
+### Step 3: Edit files
+
+Use the subcommand `edit` to create/edit a file
+
+```
+python pjenc.py edit my-file.txt
+```
+
+This command will prepare a temporary buffer which you can edit with your specified text editor. After saving the file and closing the editor, the file gets encrypted and saved as `my-file.txt`. In case the specified file already exists, the contents of the file is decrypted into the temporary buffer opened with the specified text editor, which can be further edited and saved again with encryption.
+
+
+# Core Idea
+
+The purpose of this project is to provide a helper script for working with a collection of notes(text files) and storing them as [encrypted files](https://en.wikipedia.org/wiki/Encryption). 
+
+The first step in using this repository to create a custom setup, and specify the type of encryption. This script offers two types:
+- [Symmetric](https://en.wikipedia.org/wiki/Symmetric-key_algorithm)(using `aes-256-cbc`) and 
+- [Asymmetric](https://en.wikipedia.org/wiki/Public-key_cryptography)(using `EC25519`). 
+
+At the end of the setup, a directory `.pjconfig` is created, containing `config.json`, which stores the details of the configuration, and additional files that store the key required to encrypt and decrypt the files. The private key file is always `pass.key`, and should not be shared in public. In case of the asymmetric cipher, the public key file is `public_key`. This decision of protecting the private key is reflected by adding the `pass.key` to the `gitignore` file. 
+
+For users not familiar with advanced topics like [public key cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography), I would advise to take the simpler approach and just use symmetric cipher. 
+
+**WARNING**: Regardless of which ciphers you used, ensure that the keys are stored with appropriate backup. If the keys are lost, there is no feasible way to recover your data from the encrypted files.
+
+When a file (say `my-file.txt`) needs to be edited, a temporary file (`.pjconfig/temp`) is created and is opened by the specified editor. If the requested file already exists, the encrypted contents is decrypted and dumped into this file before being opened by the editor. After the editor is closed, the saved file is encrypted and saved as the target file (i.e `my-file.txt`), and the temporary file is deleted.
