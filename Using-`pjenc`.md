@@ -45,7 +45,7 @@ The first step in using this repository to create a custom setup, and specify th
 
 At the end of the setup, a directory `.pjconfig` is created, containing `config.json`, which stores the details of the configuration, and additional files that store the key required to encrypt and decrypt the files. The private key file is always `pass.key`, and should not be shared in public. In case of the asymmetric cipher, the public key file is `public_key`. This decision of protecting the private key is reflected by adding the `pass.key` to the `gitignore` file. 
 
-For users not familiar with advanced topics like [public key cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography), I would advise to take the simpler approach and just use symmetric cipher. 
+For users not familiar with advanced topics like [public key cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography), I would advise to take the simpler approach and just use symmetric cipher. Otherwise, feel free to read through this [brief introduction](https://www.cloudflare.com/learning/ssl/how-does-public-key-encryption-work/) or a [detailed article](https://www.checktls.com/PublicKeyEncryption/) or this [video on youtube](https://youtu.be/GSIDS_lvRv4).
 
 **WARNING**: Regardless of which ciphers you used, ensure that the keys are stored with appropriate backup. If the keys are lost, there is no feasible way to recover your data from the encrypted files.
 
