@@ -1,8 +1,7 @@
-`pjenc` stands for **p**ortable **j**ournal with **enc**ryption, and it aims to make a minimalist approach to editing a directory of encrypted files. It uses `openssl`, which is a [security library use almost ubiquitously across the web](https://www.openssl.org/). This repository acts as a template, with the provided python script intended to be used only for assisting in editing files and performing the encryption/decryption on the fly. 
 
 # TL;DR
 
-So you just want to use this project for writing notes protected by password? Ensure that you are running a system that has `python` and `openssl` installed and accessible from the CLI path, along with a terminal text editor of your choice (say `nano`).
+So you want to use this project for writing notes protected by password? Ensure that you are running a system that has `python3` and `openssl` installed and accessible from the CLI path, along with a terminal text editor of your choice (say `nano`).
 
 ## Step 1: Clone this repository
 
@@ -34,6 +33,13 @@ python pjenc.py edit my-file.txt
 
 This command will prepare a temporary buffer which you can edit with your specified text editor. After saving the file and closing the editor, the file gets encrypted and saved as `my-file.txt`. In case the specified file already exists, the contents of the file is decrypted into the temporary buffer opened with the specified text editor, which can be further edited and saved again with encryption.
 
+Users of UNIX based systems can make this script easier to run by making the file executable, i.e
+
+```
+chmod +x ./pjenc.py # Make this file executable
+
+./pjenc.py setup --editor=nano # Simply run the python file. 
+```
 
 # Core Idea
 
@@ -50,3 +56,56 @@ For users not familiar with advanced topics like [public key cryptography](https
 **WARNING**: Regardless of which ciphers you used, ensure that the keys are stored with appropriate backup. If the keys are lost, there is no feasible way to recover your data from the encrypted files.
 
 When a file (say `my-file.txt`) needs to be edited, a temporary file (`.pjconfig/temp`) is created and is opened by the specified editor. If the requested file already exists, the encrypted contents is decrypted and dumped into this file before being opened by the editor. After the editor is closed, the saved file is encrypted and saved as the target file (i.e `my-file.txt`), and the temporary file is deleted.
+
+
+# Usage
+
+This project use `argparse` to indicate the arguments in use. 
+
+```
+$ python pjenc.py -h
+usage: pjenc.py [-h] {setup,edit} ...
+
+Secure file editor – encrypt/decrypt on‑the‑fly.
+
+positional arguments:
+  {setup,edit}
+    setup       initialise temporary folder & key
+    edit        edit a file in this journal
+
+options:
+  -h, --help    show this help message and exit
+```
+
+There are two commands to use, namely: `setup` and `edit`.
+
+## Setup
+
+Setup commands ensures that the following is initialised:
+- `.pjconfig/config.json`: This file contains the common parameters required for encryption and decryption.
+- `.pjconfig/pass.key` : The private key file .
+- `.pjconfig/public_key`: The public key file, prepared only if symmetric key is not being used.
+
+The `setup` command takes the following arguments:
+
+- `-e`, `--editor` **`EDITOR`** : The text editor path/command to edit files
+- `-o`, `--openssl_path` **`OPENSSL_PATH`** : The path/command for openssl. Default: `openssl`
+- `-k`, `--key` {`generate-sym`, `enter-sym`, `generate-asym`, `use-existing` } : Specifies the creation/initialisation of keys
+
+  - `generate-sym` : Generate a symmetric-cipher based key, saved as `pass.key`
+  - `enter-sym` : Enter user input to create a symmetric-cipher based key, saved as `pass.key`
+  - `generate-asym` : Generate a public key pair, with the private key as `pass.key` and the corresponding public key as `public_key`
+  - `use-existing`: Expect key file `pass.key` or the pair `pass.key` and `public_key` files to exist already, and use them for this configuration.
+
+## Edit
+
+The `edit` command is quite straightforward: Use the edit command and the filename to edit, i.e
+
+```
+python pjenc.py edit my-secret-file.txt
+```  
+
+This proceeds with the following:
+1. If the file exists already, the decrypted contents of the file will be inserted in a temporary buffer. Otherwise the file is new, and therefore an empty temporary buffer is created.
+2. The specified editor is used to edit the temporary file
+3. After the editor is closed (and the file is saved), the temporary file is encrypted, and stored as the intended file in the directory.
